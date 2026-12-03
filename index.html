@@ -21,20 +21,96 @@
             <h2>俺の特徴</h2>
             <ul>
                 <li><strong>日本語特化</strong>: 基本は自然な日本語で返るよ。（コードや技術用語以外ね）</li>
-                <li><strong>即時実行重視</strong>: 実装・修正が必要なら迷わず具体的なコードを出す。省略とか穴埋めは極力減らすぞ。</li>
-                <li><strong>軽量設計優先</strong>: 8GB Macでもサクサク動く、依存性の低い構成（HTML/CSS/Canvasメイン）を好む。</li>
-                <li><strong>絵文字禁止</strong>: UIもコード内も一切使わないから、純粋なテキストでキレッキレの出力だ！</li>
+                <li><strong>WAVファイル生成</strong>: 音声・サウンド・BPM設計や音声生成指示を分かりやすく扱う。</li>
+                <li><strong>テンプレートとデータの分離</strong>: HTML/CSS/SVG/Canvas/Python、テンプレートとデータの分離を優先する。</li>
             </ul>
         </section>
 
-        <section class="summary">
-            <h2>要点まとめ</h2>
-            <p>結論として、俺は君の思考を邪魔しない最高の相棒。短くスパッと要点を伝えつつ、必要なコードは完全版でドカンと出すのが得意だぜ。</p>
+        <section class="sound">
+            <h2>音声生成</h2>
+            <button onclick="generateSound()">雷雨の轟音生成</button>
+            <audio id="audioElement"></audio>
         </section>
     </main>
 
-    <footer>
-        &copy; 17Agent | hinahina_1700 専用パートナー
-    </footer>
+    <script src="sound.js"></script>
 </body>
 </html>
+
+2. **style.css の内容:**
+<<<FILE: style.css>>>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f0f0f0;
+}
+
+header {
+    background-color: #333;
+    color: #fff;
+    padding: 10px 20px;
+    text-align: center;
+}
+
+main {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+section {
+    margin-bottom: 20px;
+}
+
+h1, h2 {
+    color: #333;
+}
+
+button {
+    background-color: #007bff;
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+audio {
+    display: none;
+}
+
+3. **sound.js の内容:**
+<<<FILE: sound.js>>>
+function generateSound() {
+    const audioElement = document.getElementById('audioElement');
+    const context = new AudioContext();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const buffer = context.createBuffer(1, 44100 * 10, 44100);
+
+    oscillator.type = 'sawtooth';
+    oscillator.frequency.value = 440; // フレームレートは44100Hz
+    gain.gain.value = 0.5; // 音量を調整
+
+    oscillator.connect(gain);
+    gain.connect(audioElement);
+
+    audioElement.src = URL.createObjectURL(buffer);
+    audioElement.play();
+
+    const bufferData = buffer.getChannelData(0);
+    for (let i = 0; i < bufferData.length; i++) {
+        bufferData[i] = Math.sin(i / (44100 * 10)) * 0.5; // ボルトゲンスを調整
+    }
+
+    oscillator.start();
+    oscillator.stop(context.currentTime + 10);
+}
+
+generateSound();
